@@ -1,69 +1,70 @@
 # How we work in this repository
 
-Kurz und verbindlich. Wer etwas ändern will, das hier steht, macht dafür einen eigenen Pull Request.
+Short and binding. Anyone who wants to change a rule in this file opens a separate pull request for it.
+Everything in this repository (code, comments, commits, pull requests, documentation) is written in **English**.
 
-## 1. Goldene Regeln
+## 1. Golden rules
 
-1. **Niemand pusht direkt auf `main`.** `main` ist immer deploybar – Streamlit Cloud deployt automatisch von dort.
-2. **Jede Änderung = Branch + Pull Request + 1 Review** durch eine andere Person.
-3. **Das Notebook ist die Quelle der Wahrheit.** Weicht die App vom Notebook ab, ist die App falsch.
-4. **Keine Zugangsdaten im Repo** – keine Passwörter, Tokens, WRDS-Logins, `.env`-Dateien, `secrets.toml`.
-5. **`data/` wird nur vom Notebook erzeugt**, nie von Hand bearbeitet.
+1. **Nobody pushes directly to `main`.** `main` must always be deployable – Streamlit Cloud deploys from it automatically.
+2. **Every change = branch + pull request + 1 review** by another group member.
+3. **The notebook is the single source of truth.** If the app differs from the notebook, the app is wrong.
+4. **No credentials in the repository** – no passwords, tokens, WRDS logins, `.env` files or `secrets.toml`.
+5. **`data/` is only produced by the notebook** and never edited by hand.
 
-## 2. Ablauf einer Änderung
+## 2. Making a change
 
 ```bash
 git switch main && git pull
-git switch -c feature/kurze-beschreibung      # z. B. feature/cost-slider, fix/sharpe-rounding
-# … arbeiten …
-pytest                                        # muss grün sein
-git add <dateien> && git commit -m "Add transaction cost slider"
-git push -u origin feature/kurze-beschreibung
+git switch -c feature/short-description      # e.g. feature/cost-slider, fix/sharpe-rounding
+# … work …
+pytest                                       # must pass
+git add <files> && git commit -m "Add transaction cost slider"
+git push -u origin feature/short-description
 ```
 
-Dann auf GitHub einen Pull Request öffnen, die Vorlage ausfüllen und eine Person als Reviewer eintragen.
-Nach dem Merge den Branch löschen.
+Then open a pull request on GitHub, describe what changed and request a review from one group member.
+Delete the branch after the merge.
 
-**Branch-Namen:** `feature/…`, `fix/…`, `data/…` (neuer Export aus dem Notebook), `docs/…`
-**Commit-Messages:** Englisch, Imperativ, eine Sache pro Commit („Add drawdown chart“, nicht „changes“).
+**Branch names:** `feature/…`, `fix/…`, `data/…` (new export from the notebook), `docs/…`
+**Commit messages:** imperative mood, one change per commit ("Add drawdown chart", not "changes").
 
-## 3. Checkliste für Reviewer
+## 3. Reviewer checklist
 
-- [ ] Tests laufen durch (`pytest`, GitHub Actions grün)
-- [ ] Mit Standardeinstellungen zeigt die App exakt Prospectus Table 2
-- [ ] Rechnungen stehen in `src/`, nicht in `app.py`
-- [ ] Keine neuen Pakete ohne Eintrag (mit fester Version) in `requirements.txt`
-- [ ] Keine Zugangsdaten, keine großen oder lizenzierten Rohdaten
-- [ ] App lokal gestartet und die geänderte Funktion ausprobiert
+- [ ] Tests pass (`pytest`, GitHub Actions green)
+- [ ] With default settings the app shows exactly Prospectus Table 2
+- [ ] Calculations live in `src/`, not in `app.py`
+- [ ] No new packages without an entry (with a pinned version) in `requirements.txt`
+- [ ] No credentials, no large or licensed raw data
+- [ ] App started locally and the changed feature tried out
 
-## 4. Daten aktualisieren
+## 4. Updating the data
 
-1. Notebook in einer frischen Colab-Session komplett ausführen (*Runtime → Run all*).
-2. `app_data.zip` herunterladen, Inhalt nach `data/` entpacken.
-3. Prüfen, ob `meta.json` (START, END, COST) zum Notebook passt.
-4. Branch `data/export-JJJJ-MM-TT`, Pull Request mit dem Hinweis, welche Notebook-Version exportiert wurde.
+1. Run the notebook from start to finish in a fresh Colab session (*Runtime → Run all*).
+2. Download `app_data.zip` and unzip its contents into `data/`.
+3. Check that `meta.json` (START, END, COST) matches the notebook.
+4. Branch `data/export-YYYY-MM-DD`, pull request stating which notebook version was exported.
 
-## 5. Zuständigkeiten
+## 5. Responsibilities
 
-| Bereich | Verantwortlich | Vertretung |
+| Area | Owner | Backup |
 |---|---|---|
-| Notebook & Daten-Export | | |
-| Berechnungen (`src/`) & Tests | | |
-| Streamlit-Oberfläche (`app.py`) | | |
-| Deployment & Repo-Einstellungen | Marleen | |
-| Prospekt-Text & AI-Disclosure | | |
+| Notebook & data export | | |
+| Calculations (`src/`) & tests | | |
+| Streamlit interface (`app.py`) | | |
+| Deployment & repository settings | Marleen | |
+| Prospectus text & AI disclosure | | |
 
-## 6. AI-Nutzung dokumentieren
+## 6. Documenting AI use
 
-Wer mit Claude, Gemini o. Ä. Code erzeugt, vermerkt das in der Pull-Request-Beschreibung
-(Tool, wofür, wie geprüft). Daraus schreiben wir am Ende die AI-Disclosure für Prospekt und Notebook.
-Jede Person muss den Code, den sie einreicht, erklären können.
+Whoever generates code with Claude, Gemini or similar tools notes it in the pull request description
+(tool, purpose, how the output was checked). We use these notes for the AI-use disclosure in the
+prospectus and the notebook. Everyone must be able to explain the code they submit.
 
-## 7. Wichtige Termine
+## 7. Key dates
 
-| Was | Wann |
+| What | When |
 |---|---|
-| App-Funktionen fertig (Feature Freeze) | |
-| Finaler Daten-Export aus dem Notebook | |
-| Links in Prospekt und Notebook eingetragen, Graders-Test im Inkognito-Fenster | |
-| Abgabe Moodle | |
+| App features complete (feature freeze) | |
+| Final data export from the notebook | |
+| Links added to prospectus and notebook, grader test in a private browser window | |
+| Moodle submission | |
