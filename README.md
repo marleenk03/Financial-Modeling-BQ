@@ -58,6 +58,7 @@ Run the tests with `pytest` *(planned)*.
 ```
 app.py                 Streamlit entry point (UI only, no calculations)
 requirements.txt       dependencies (versions to be pinned)
+CONTRIBUTING.md        how the group works in this repository (branches, reviews, data)
 src/metrics.py         performance measures, notebook Section 5      (planned)
 src/backtest.py        rebalancing and transaction-cost engine, Section 4   (planned)
 data/                  exported from the notebook – never edit by hand  (planned)
