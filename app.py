@@ -67,9 +67,10 @@ with st.sidebar:
     st.subheader('Implementation')
     frequency = st.radio('Rebalancing frequency', FREQUENCIES, key='frequency', format_func=str.capitalize,
                          help='Weights drift with prices between rebalancing dates.')
-    cost = st.slider('Transaction costs (bps)', 0, 100, step=5, key='cost',
-                     help='Per unit of turnover: charged on purchases plus sales as a share of the portfolio; the '
-                          'initial purchase is free.')
+    cost = st.slider('Transaction costs', 0, 100, step=5, key='cost', format='%d bps',
+                     help='Basis points (1 bp = 0.01%) per unit of turnover: charged on purchases plus sales as a '
+                          'share of the portfolio; the initial purchase is free.')
+    cost_note = st.empty()
 
 st.markdown('<style>.block-container {padding-top: 1.5rem} [data-testid="stSidebarUserContent"] {padding-top: 0}'
             '[data-testid="stSidebarHeader"] {height: auto; padding-top: 0.75rem; padding-bottom: 0}'
@@ -93,6 +94,8 @@ try:
 except ValueError as err:
     st.warning(f'This combination cannot be backtested: {err}.')
     st.stop()
+cost_note.caption(f'{cost} bps = {cost / 100:.2f}% of every amount bought or sold. With {frequency} rebalancing '
+                  f'this lowers the return by {turnover * cost / 100:.2f} percentage points a year.')
 
 s, b = perf[NET], perf[SP]
 start, end = returns.index[0] - pd.DateOffset(months=1), returns.index[-1]
