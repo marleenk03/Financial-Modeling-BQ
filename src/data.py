@@ -23,6 +23,5 @@ def load_data(folder=DATA_DIR):
         'category_at':    _csv('category_Main_rule.csv', folder),
         'reference':      pd.read_csv(folder / 'reference_table2.csv', index_col=0),
         'first_eligible': meta['FIRST_ELIGIBLE'],
-        'delisted':       meta['DELISTED'],
         'meta':           meta,
     }

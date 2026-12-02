@@ -6,12 +6,9 @@ CATEGORIES = ['Tobacco', 'Alcohol', 'Gambling', 'Defence']
 FREQUENCIES = ['monthly', 'quarterly', 'annual']
 
 
-def eligibility(category_at, returns, first_eligible, delisted):
+def eligibility(category_at, returns, first_eligible):
     """Category of each stock that may be held from the next month on (NaN otherwise), notebook Section 3."""
     eligible = category_at.where(returns.reindex(index=category_at.index, columns=category_at.columns).notna())
-    for t, month in delisted.items():
-        if t in eligible.columns:
-            eligible.loc[month:, t] = np.nan
     for t, first_month in first_eligible.items():
         if t in eligible.columns:
             eligible.loc[:pd.Timestamp(first_month) - pd.DateOffset(months=2), t] = np.nan
@@ -73,7 +70,7 @@ def run_strategy(data, categories, frequency, cost):
     if not categories or not set(categories) <= set(CATEGORIES) or frequency not in FREQUENCIES:
         raise ValueError('choose at least one valid category and a valid rebalancing frequency')
     category_at = data['category_at'].where(data['category_at'].isin(categories))
-    targets = target_weights(eligibility(category_at, data['simple_ret'], data['first_eligible'], data['delisted']))
+    targets = target_weights(eligibility(category_at, data['simple_ret'], data['first_eligible']))
     first = targets.dropna(how='all').index[0]
     if targets.loc[first:].isna().all(axis=1).any():
         raise ValueError('the chosen categories have no eligible stock in some months')

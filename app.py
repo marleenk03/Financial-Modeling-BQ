@@ -51,7 +51,7 @@ with st.sidebar:
 try:
     data()
 except FileNotFoundError:
-    st.error('The data for this app is not available yet. It is exported by the group notebook (Section 12).')
+    st.error('The data folder is missing. It is exported by the group notebook (Section 12).')
     st.stop()
 if not categories:
     st.warning('Select at least one category.')
@@ -96,6 +96,8 @@ if (categories, frequency, cost_bps) == DEFAULTS:
 with st.expander('Method and assumptions'):
     st.markdown(f'''
 - **Universe:** at every month-end, the S&P 500 members whose industry is tobacco, alcohol, gambling or defence.
+  Ten firms that were taken over before 2026 are left out because no free source has their returns; this
+  survivorship bias is discussed in Section 8.5 of the notebook.
 - **Allocation:** equal weight per selected category, equal weight per stock within it. Weights set at the end of a
   month use only information available then and earn the next month's return.
 - **Rebalancing:** back to the target weights at every month-, quarter- or year-end; in between, weights drift.

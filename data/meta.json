@@ -1,0 +1,21 @@
+{
+ "FIRST_ELIGIBLE": {
+  "DKNG": "2020-05",
+  "RTX": "2020-05"
+ },
+ "TAKEN_OVER": [
+  "UST",
+  "BUD",
+  "HET",
+  "RAI",
+  "LO",
+  "BEAM",
+  "IGT",
+  "GR",
+  "RTN",
+  "FLIR"
+ ],
+ "COST": 0.005,
+ "START": "2006-11-01",
+ "END": "2026-10-31"
+}
