@@ -55,7 +55,8 @@ with st.sidebar:
     st.header('Assumptions')
     amount = st.number_input('Amount invested (USD)', 1_000, 10_000_000, step=1_000, key='amount')
     st.subheader('Industry weights')
-    shares = tuple(st.slider(f'{c} (%)', 0, 100, step=5, key=f'share_{c}') for c in CATEGORIES)
+    shares = tuple(col.slider(f'{c} (%)', 0, 100, step=5, key=f'share_{c}')
+                   for col, c in zip(st.columns(2) * 2, CATEGORIES))
     total = sum(shares)
     if total == 100:
         st.caption('Total: 100% ✓')
@@ -65,14 +66,16 @@ with st.sidebar:
     st.subheader('Implementation')
     frequency = st.radio('Rebalancing frequency', FREQUENCIES, key='frequency', format_func=str.capitalize,
                          help='Weights drift with prices between rebalancing dates.')
-    cost = st.slider('Transaction costs (bps per unit of turnover)', 0, 100, step=5, key='cost',
-                     help='Charged on purchases plus sales as a share of the portfolio; the initial purchase is free.')
+    cost = st.slider('Transaction costs (bps)', 0, 100, step=5, key='cost',
+                     help='Per unit of turnover: charged on purchases plus sales as a share of the portfolio; the '
+                          'initial purchase is free.')
     st.button('Reset to prospectus settings', on_click=reset, width='stretch')
 
+st.markdown('<style>.block-container, [data-testid="stSidebarUserContent"] {padding-top: 1.5rem}</style>',
+            unsafe_allow_html=True)
 st.title('Extended Sin Stocks')
-st.markdown('A portfolio of US tobacco, alcohol, gambling and defence stocks from the S&P 500, compared with the '
-            'S&P 500. Change the assumptions in the sidebar (on a phone: tap » at the top left) to see how this strategy '
-            'would have done since 2007.')
+st.caption('US tobacco, alcohol, gambling and defence stocks from the S&P 500, backtested against the S&P 500. '
+           'Change the assumptions in the sidebar (on a phone: tap » at the top left).')
 
 try:
     data()
@@ -98,20 +101,16 @@ with st.container(border=True):
     c2.metric('With the S&P 500', f'{end_b:,.0f} USD')
     c3.metric('Difference', f'{end_s - end_b:+,.0f} USD', f'{end_s / end_b - 1:+.0%} vs the S&P 500')
     more = lambda row: 'higher' if s[row] > b[row] else 'lower'
-    st.markdown(f'''
-- **Volatility:** {more("Ann. volatility")} than the S&P 500
-- **Max drawdown:** {"deeper" if s["Max drawdown"] > b["Max drawdown"] else "smaller"} than the S&P 500's
-- **Sharpe ratio:** {more("Sharpe ratio")} than the S&P 500's
-- **Alpha:** {"statistically significant" if abs(s["Alpha t-stat"]) >= 2 else "not statistically significant"} (t = {s["Alpha t-stat"]:.2f})
-''')
+    c1, c2 = st.columns(2)
+    c1.markdown(f'- **Volatility:** {more("Ann. volatility")} than the S&P 500\n'
+                f'- **Max drawdown:** {"deeper" if s["Max drawdown"] > b["Max drawdown"] else "smaller"} than the S&P 500\'s')
+    c2.markdown(f'- **Sharpe ratio:** {more("Sharpe ratio")} than the S&P 500\'s\n'
+                f'- **Alpha:** {"statistically significant" if abs(s["Alpha t-stat"]) >= 2 else "not statistically significant"}'
+                f' (t = {s["Alpha t-stat"]:.2f})')
 
-for col, (label, row, explanation) in zip(st.columns(len(METRICS)), METRICS):
-    sign = '−' if row == 'Max drawdown' else ''
-    col.metric(label, sign + fmt(row, s[row]), f'S&P 500: {sign}{fmt(row, b[row])}', delta_color='off', delta_arrow='off',
-               help=explanation)
-
-st.subheader(f'How {amount:,.0f} USD would have developed')
-log_scale = st.toggle('Logarithmic scale', help='Shows percentage changes at the same size in every period.')
+c1, c2 = st.columns([3, 1], vertical_alignment='bottom')
+c1.subheader(f'How {amount:,.0f} USD would have developed')
+log_scale = c2.toggle('Logarithmic scale', help='Shows percentage changes at the same size in every period.')
 value = (amount * wealth(returns[[NET, SP, EW]])).rename(columns={NET: 'Strategy (net)', SP: 'S&P 500 TR', EW: 'S&P 500 EW (RSP)'})
 value = value.rename_axis('Month').reset_index().melt('Month', var_name='Portfolio', value_name='Value (USD)')
 scale = (alt.Scale(type='log', domain=[value['Value (USD)'].min() * 0.9, value['Value (USD)'].max() * 1.1])
@@ -122,7 +121,12 @@ st.altair_chart(alt.Chart(value).mark_line().encode(
     color=alt.Color('Portfolio:N', sort=['Strategy (net)', 'S&P 500 TR', 'S&P 500 EW (RSP)'],
                     legend=alt.Legend(orient='top', title=None), scale=alt.Scale(range=['#257de0', '#f47230', '#00b894'])),
     tooltip=['Portfolio', alt.Tooltip('Month:T', format='%b %Y'), alt.Tooltip('Value (USD):Q', format=',.0f')],
-), width='stretch')
+).properties(height=230), width='stretch')
+
+for col, (label, row, explanation) in zip(st.columns(len(METRICS)), METRICS):
+    sign = '−' if row == 'Max drawdown' else ''
+    col.metric(label, sign + fmt(row, s[row]), f'S&P 500: {sign}{fmt(row, b[row])}', delta_color='off', delta_arrow='off',
+               help=explanation)
 
 with st.expander('Full performance table'):
     st.dataframe(perf.apply(lambda c: pd.Series([fmt(r, v) for r, v in c.items()], index=c.index)), width='stretch')
