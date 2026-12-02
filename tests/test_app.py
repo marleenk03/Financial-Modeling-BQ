@@ -5,7 +5,7 @@ import pytest
 
 from src.backtest import CATEGORIES, run_strategy
 from src.data import BENCHMARK, DATA_DIR, load_data
-from src.metrics import performance_table
+from src.metrics import calendar_year_returns, drawdown, performance_table
 
 needs_data = pytest.mark.skipif(not (DATA_DIR / 'meta.json').exists(), reason='data/ not exported yet')
 
@@ -47,3 +47,10 @@ def test_app_runs_and_reproduces_table2():
     from streamlit.testing.v1 import AppTest
     at = AppTest.from_file('../app.py', default_timeout=60).run()
     assert not at.exception and any('Identical to Table 2' in c.value for c in at.caption)
+
+
+def test_drawdown_and_calendar_years_match_the_table():
+    r = pd.Series(np.random.default_rng(1).normal(0.008, 0.05, 30), pd.date_range('2010-01-01', periods=30, freq='MS'))
+    t = performance_table(pd.DataFrame({'p': r}), r * 0, r)['p']
+    assert abs(drawdown(pd.DataFrame({'p': r}))['p'].max() - t['Max drawdown']) < 1e-12
+    assert abs((1 + calendar_year_returns(r)).prod() - t['Value of 1 at end']) < 1e-12

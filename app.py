@@ -5,7 +5,7 @@ import streamlit as st
 
 from src.backtest import CATEGORIES, FREQUENCIES, run_strategy
 from src.data import BENCHMARK, BENCHMARK_EW, load_data
-from src.metrics import performance_table, wealth
+from src.metrics import calendar_year_returns, drawdown, performance_table, wealth
 
 NET, GROSS, SP, EW = 'Strategy (net)', 'Strategy (gross)', 'S&P 500 TR', 'S&P 500 EW (RSP)'
 DEFAULTS = {**{f'share_{c}': 25 for c in CATEGORIES}, 'frequency': 'monthly', 'cost': 50, 'amount': 10_000}
@@ -109,20 +109,51 @@ with st.container(border=True):
                 f'- **Alpha:** {"statistically significant" if abs(s["Alpha t-stat"]) >= 2 else "not statistically significant"}'
                 f' (t = {s["Alpha t-stat"]:.2f})')
 
-c1, c2 = st.columns([3, 1], vertical_alignment='bottom')
-c1.subheader(f'How {amount:,.0f} USD would have developed')
-log_scale = c2.toggle('Logarithmic scale', help='Shows percentage changes at the same size in every period.')
-value = (amount * wealth(returns[[NET, SP, EW]])).rename(columns={NET: 'Strategy (net)', SP: 'S&P 500 TR', EW: 'S&P 500 EW (RSP)'})
-value = value.rename_axis('Month').reset_index().melt('Month', var_name='Portfolio', value_name='Value (USD)')
-scale = (alt.Scale(type='log', domain=[value['Value (USD)'].min() * 0.9, value['Value (USD)'].max() * 1.1])
-         if log_scale else alt.Scale(zero=False))
-st.altair_chart(alt.Chart(value).mark_line().encode(
-    x=alt.X('Month:T', title=None),
-    y=alt.Y('Value (USD):Q', scale=scale, title='Value (USD)', axis=alt.Axis(format=',.0f')),
-    color=alt.Color('Portfolio:N', sort=['Strategy (net)', 'S&P 500 TR', 'S&P 500 EW (RSP)'],
-                    legend=alt.Legend(orient='top', title=None), scale=alt.Scale(range=['#257de0', '#f47230', '#00b894'])),
-    tooltip=['Portfolio', alt.Tooltip('Month:T', format='%b %Y'), alt.Tooltip('Value (USD):Q', format=',.0f')],
-).properties(height=230), width='stretch')
+NAMES = {NET: 'Strategy (net)', SP: 'S&P 500 TR', EW: 'S&P 500 EW (RSP)'}
+COLORS = dict(zip(NAMES.values(), ['#257de0', '#f47230', '#00b894']))
+
+
+def color(names=tuple(COLORS)):
+    """The same colour for each portfolio in every chart; the legend lists only the portfolios shown."""
+    return alt.Color('Portfolio:N', sort=list(names), legend=alt.Legend(orient='top', title=None),
+                     scale=alt.Scale(domain=list(names), range=[COLORS[n] for n in names]))
+
+
+def long(df, name):
+    """Wide table (one column per portfolio) to the long format Altair needs."""
+    return df.rename(columns=NAMES).rename_axis('Month').reset_index().melt('Month', var_name='Portfolio', value_name=name)
+
+
+growth, drawdowns, years = st.tabs([f'Growth of {amount:,.0f} USD', 'Drawdowns', 'Calendar-year returns'])
+with growth:
+    log_scale = st.toggle('Logarithmic scale', help='Shows percentage changes at the same size in every period.')
+    value = long(amount * wealth(returns[[NET, SP, EW]]), 'Value (USD)')
+    scale = (alt.Scale(type='log', domain=[value['Value (USD)'].min() * 0.9, value['Value (USD)'].max() * 1.1])
+             if log_scale else alt.Scale(zero=False))
+    st.altair_chart(alt.Chart(value).mark_line().encode(
+        x=alt.X('Month:T', title=None), y=alt.Y('Value (USD):Q', scale=scale, axis=alt.Axis(format=',.0f')),
+        color=color(), tooltip=['Portfolio', alt.Tooltip('Month:T', format='%b %Y'), alt.Tooltip('Value (USD):Q', format=',.0f')],
+    ).properties(height=230), width='stretch')
+with drawdowns:
+    dd = long(-drawdown(returns[[NET, SP, EW]]), 'Drawdown')
+    st.altair_chart(alt.Chart(dd).mark_line().encode(
+        x=alt.X('Month:T', title=None), y=alt.Y('Drawdown:Q', axis=alt.Axis(format='.0%')),
+        color=color(), tooltip=['Portfolio', alt.Tooltip('Month:T', format='%b %Y'), alt.Tooltip('Drawdown:Q', format='.1%')],
+    ).properties(height=230), width='stretch')
+    st.caption('Fall of the portfolio value from its previous peak; 0% means a new high.')
+with years:
+    annual = calendar_year_returns(returns[[NET, SP]])
+    partial = returns.index[-1].month != 12
+    annual.index = [f'{y}*' if partial and y == annual.index[-1] else str(y) for y in annual.index]
+    bars = long(annual.rename_axis('Month'), 'Return').rename(columns={'Month': 'Year'})
+    st.altair_chart(alt.Chart(bars).mark_bar().encode(
+        x=alt.X('Year:N', title=None, axis=alt.Axis(labelAngle=0)), xOffset=alt.XOffset('Portfolio:N', sort=[NAMES[NET], NAMES[SP]]),
+        y=alt.Y('Return:Q', axis=alt.Axis(format='.0%')), color=color((NAMES[NET], NAMES[SP])),
+        tooltip=['Year', 'Portfolio', alt.Tooltip('Return:Q', format='.1%')],
+    ).properties(height=230), width='stretch')
+    ahead = (annual[NET] > annual[SP]).sum()
+    st.caption(f'The strategy beat the S&P 500 TR in {ahead} of {len(annual)} calendar years.'
+               + (f' *{returns.index[-1]:%Y}: January to {returns.index[-1]:%B}.' if partial else ''))
 
 for col, (label, row, explanation) in zip(st.columns(len(METRICS)), METRICS):
     sign = '−' if row == 'Max drawdown' else ''
