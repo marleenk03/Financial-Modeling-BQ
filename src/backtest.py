@@ -15,13 +15,15 @@ def eligibility(category_at, returns, first_eligible):
     return eligible
 
 
-def target_weights(eligible):
-    """1/k per category with an eligible stock, 1/n within it; rows without any eligible stock are NaN."""
+def target_weights(eligible, shares):
+    """Each category gets its share of the capital, rescaled over the categories with an eligible stock (equal
+    shares give the notebook's 1/k rule); 1/n within a category. Rows without any eligible stock are NaN."""
     counts = pd.DataFrame({c: (eligible == c).sum(axis=1) for c in CATEGORIES})
-    k = (counts > 0).sum(axis=1)
+    active = pd.DataFrame({c: (counts[c] > 0) * shares.get(c, 0.0) for c in CATEGORIES})
+    total = active.sum(axis=1)
     w = pd.DataFrame(0.0, index=eligible.index, columns=eligible.columns)
     for c in CATEGORIES:
-        per_stock = (1 / counts[c].where(counts[c] > 0)).div(k.where(k > 0)).fillna(0)
+        per_stock = (active[c] / total.where(total > 0)).div(counts[c].where(counts[c] > 0)).fillna(0)
         w = w + (eligible == c).astype(float).mul(per_stock, axis=0)
     w.loc[eligible.notna().sum(axis=1) == 0] = np.nan
     return w
@@ -65,12 +67,13 @@ def backtest(targets, hold_ret, cost, schedule):
     return out.loc[R_p.first_valid_index():]
 
 
-def run_strategy(data, categories, frequency, cost):
-    """Backtest of the main rule restricted to the chosen categories."""
-    if not categories or not set(categories) <= set(CATEGORIES) or frequency not in FREQUENCIES:
-        raise ValueError('choose at least one valid category and a valid rebalancing frequency')
-    category_at = data['category_at'].where(data['category_at'].isin(categories))
-    targets = target_weights(eligibility(category_at, data['simple_ret'], data['first_eligible']))
+def run_strategy(data, shares, frequency, cost):
+    """Backtest of the main rule with the given capital share per category ({category: share}, 0 = excluded)."""
+    shares = {c: float(v) for c, v in shares.items() if v > 0}
+    if not shares or not set(shares) <= set(CATEGORIES) or frequency not in FREQUENCIES:
+        raise ValueError('give at least one category a positive share and choose a valid rebalancing frequency')
+    category_at = data['category_at'].where(data['category_at'].isin(list(shares)))
+    targets = target_weights(eligibility(category_at, data['simple_ret'], data['first_eligible']), shares)
     first = targets.dropna(how='all').index[0]
     if targets.loc[first:].isna().all(axis=1).any():
         raise ValueError('the chosen categories have no eligible stock in some months')
