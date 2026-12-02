@@ -182,5 +182,3 @@ cython_debug/
 # Streamlit secrets (API keys)
 .streamlit/secrets.toml
 
-# Exported notebook data (contains licensed WRDS data): never commit
-data/

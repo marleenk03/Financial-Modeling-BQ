@@ -40,14 +40,15 @@ every rebalancing frequency.
 
 ## Data
 
-The app downloads nothing. It reads the files that the notebook exports (`app_data.zip`,
-Section 12) from the folder `data/`. That folder is **not in this repository**: it contains
-returns from CRSP (WRDS), which are licensed and may not be published, so `data/` is listed
-in `.gitignore`. Without it the app shows a notice instead of results.
+The app downloads nothing. It reads the files in `data/`, which notebook Section 12 exports
+(`app_data.zip`); only the files the app needs are kept. All data are freely available:
+Yahoo Finance (prices, benchmarks), FRED (3-month T-bill rate) and a pinned list of S&P 500
+members on GitHub (`fja05680/sp500`). Ten firms that were taken over before 2026 are left out
+because no free source has their returns; Section 8.5 of the notebook discusses the
+survivorship bias. Section 1 of the notebook documents all sources and adjustments.
 
-Sources: Yahoo Finance (prices, benchmarks), FRED (risk-free rate), CRSP via WRDS (firms
-that left the index), SEC EDGAR via SRAF (SIC codes), Wikipedia and GitHub `fja05680/sp500`
-(index membership). Section 1 of the notebook documents all sources and adjustments.
+To update the data, run the notebook in a fresh Colab session, download `app_data.zip` and
+replace the files in `data/` in a pull request.
 
 ## Run locally
 
@@ -58,14 +59,13 @@ python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\act
 pip install -r requirements.txt
 ```
 
-Unzip `app_data.zip` from the notebook into a folder `data/`, then:
+Then start the app:
 
 ```bash
 streamlit run app.py
 ```
 
-Run the tests with `pip install pytest` and `pytest`. Without `data/` only the engine test
-runs; the data tests are skipped.
+Run the tests with `pip install pytest` and `pytest`.
 
 ## Repository layout
 
@@ -74,6 +74,7 @@ app.py                     Streamlit interface (no calculations)
 src/backtest.py            allocation rule, rebalancing and trading costs (notebook Sections 3–4)
 src/metrics.py             performance measures (notebook Section 5)
 src/data.py                reads the notebook export in data/
+data/                      notebook export (Section 12): returns, benchmarks, risk-free rate, categories
 tests/test_app.py          consistency with notebook Table 2 and engine checks
 .streamlit/config.toml     no usage statistics, viewer toolbar
 pytest.ini                 lets pytest find src/
