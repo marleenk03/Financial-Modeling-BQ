@@ -9,6 +9,17 @@ def wealth(r):
     return pd.concat([pd.DataFrame(1.0, index=[start], columns=r.columns), np.exp(r.cumsum())])
 
 
+def drawdown(r):
+    """Fall of the value of 1 from its previous peak, as a positive fraction (notebook Section 5.3)."""
+    value = wealth(r)
+    return 1 - value / value.cummax()
+
+
+def calendar_year_returns(r):
+    """Simple return per calendar year from monthly log returns (notebook Section 8.3)."""
+    return np.expm1(r.groupby(r.index.year).sum())
+
+
 def capm(r, rf, rb):
     """OLS of monthly excess returns on benchmark excess returns: alpha (monthly), beta, t-stat of alpha."""
     y, x = r - rf, rb - rf

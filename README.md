@@ -22,8 +22,9 @@ S&P 500 total return index and the S&P 500 Equal Weight ETF (RSP).
 
 The app opens with a summary for investors (what the amount would have grown to compared
 with the S&P 500, and how volatility, maximum drawdown, Sharpe ratio and alpha compare),
-shows six key measures next to the S&P 500's with their definitions, and a chart of the
-value in USD against both benchmarks (normal or logarithmic scale). The full table
+shows three charts in tabs (growth of the amount in USD on a normal or logarithmic scale,
+drawdowns, calendar-year returns against the S&P 500 TR) and six key measures next to the
+S&P 500's with their definitions. The full table
 (annualized average return, CAGR, volatility, Sharpe ratio, alpha with t-statistic, beta,
 tracking error, information ratio, maximum drawdown, value of 1 USD at the end) is under
 "Full performance table". A button resets all settings to the prospectus defaults.
@@ -75,7 +76,7 @@ Run the tests with `pip install pytest` and `pytest`.
 ```
 app.py                     Streamlit interface (no calculations)
 src/backtest.py            allocation rule, rebalancing and trading costs (notebook Sections 3–4)
-src/metrics.py             performance measures (notebook Section 5)
+src/metrics.py             performance measures, drawdowns, calendar-year returns (notebook Sections 5, 8.3)
 src/data.py                reads the notebook export in data/
 data/                      notebook export (Section 12): returns, benchmarks, risk-free rate, categories
 tests/test_app.py          consistency with notebook Table 2 and engine checks
