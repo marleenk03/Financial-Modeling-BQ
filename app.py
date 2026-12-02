@@ -96,15 +96,18 @@ s, b = perf[NET], perf[SP]
 start, end = returns.index[0] - pd.DateOffset(months=1), returns.index[-1]
 end_s, end_b = amount * s['Value of 1 at end'], amount * b['Value of 1 at end']
 with st.container(border=True):
-    st.markdown(
-        f'**{amount:,.0f} USD** invested at the end of {start:%B %Y} would have grown to **{end_s:,.0f} USD** by '
-        f'{end:%B %Y}, against **{end_b:,.0f} USD** in the S&P 500: {abs(end_s - end_b):,.0f} USD '
-        f'{"more" if end_s >= end_b else "less"}.\n\n'
-        f'Its value swung {"more" if s["Ann. volatility"] > b["Ann. volatility"] else "less"} than the S&P 500, and '
-        f'in its worst phase it lost {s["Max drawdown"]:.0%} of its value (S&P 500: {b["Max drawdown"]:.0%}). '
-        f'Per unit of risk it earned {"more" if s["Sharpe ratio"] > b["Sharpe ratio"] else "less"} than the '
-        f'S&P 500, and its extra return after adjusting for market risk is '
-        f'{"statistically significant" if abs(s["Alpha t-stat"]) >= 2 else "not statistically different from zero"}.')
+    st.markdown(f'**{amount:,.0f} USD invested from {start:%B %Y} to {end:%B %Y} would now be worth:**')
+    c1, c2, c3 = st.columns(3)
+    c1.metric('With this strategy', f'{end_s:,.0f} USD')
+    c2.metric('With the S&P 500', f'{end_b:,.0f} USD')
+    c3.metric('Difference', f'{end_s - end_b:+,.0f} USD', f'{end_s / end_b - 1:+.0%} vs the S&P 500')
+    more = lambda row: 'higher' if s[row] > b[row] else 'lower'
+    st.markdown(f'''
+- **Ups and downs:** {"bigger" if s["Ann. volatility"] > b["Ann. volatility"] else "smaller"} than in the S&P 500
+- **Worst fall:** {"deeper" if s["Max drawdown"] > b["Max drawdown"] else "less deep"} than in the S&P 500
+- **Return per unit of risk:** {more("Sharpe ratio")} than in the S&P 500
+- **Extra return beyond market risk:** {"statistically proven" if abs(s["Alpha t-stat"]) >= 2 else "not statistically proven"}
+''')
 
 for col, (label, row, explanation) in zip(st.columns(len(METRICS)), METRICS):
     col.metric(label, fmt(row, s[row]), f'S&P 500: {fmt(row, b[row])}', delta_color='off', delta_arrow='off',
