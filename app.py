@@ -8,7 +8,7 @@ from src.data import BENCHMARK, BENCHMARK_EW, load_data
 from src.metrics import performance_table, wealth
 
 NET, GROSS, SP, EW = 'Strategy (net)', 'Strategy (gross)', 'S&P 500 TR', 'S&P 500 EW (RSP)'
-DEFAULTS = (tuple(CATEGORIES), 'monthly', 50)
+DEFAULTS = ((25, 25, 25, 25), 'monthly', 50)
 PCT = {'Ann. average return', 'CAGR', 'Ann. volatility', 'Alpha (ann.)', 'Tracking error (ann.)', 'Max drawdown'}
 REPO = 'https://github.com/marleenk03/Financial-Modeling-BQ'
 
@@ -21,9 +21,9 @@ def data():
 
 
 @st.cache_data(show_spinner='Running the backtest…')
-def results(categories, frequency, cost_bps):
+def results(shares, frequency, cost_bps):
     d = data()
-    bt = run_strategy(d, list(categories), frequency, cost_bps / 1e4)
+    bt = run_strategy(d, dict(zip(CATEGORIES, shares)), frequency, cost_bps / 1e4)
     p = bt.index
     returns = pd.DataFrame({NET: bt['r_net'], GROSS: bt['r_gross'],
                             SP: d['bench_log'][BENCHMARK].loc[p], EW: d['bench_log'][BENCHMARK_EW].loc[p]})
@@ -38,13 +38,18 @@ def fmt(row, v):
 
 
 st.title('Extended Sin Stocks')
-st.markdown('An equal-weight portfolio of US tobacco, alcohol, gambling and defence stocks from the S&P 500, '
-            'backtested against the S&P 500. Change the assumptions in the sidebar to see how the results respond.')
+st.markdown('A portfolio of US tobacco, alcohol, gambling and defence stocks from the S&P 500, backtested against '
+            'the S&P 500. Change the assumptions in the sidebar to see how the results respond.')
 
 with st.sidebar:
     st.header('Assumptions')
     st.caption('The defaults reproduce the prospectus.')
-    categories = tuple(c for c in CATEGORIES if st.checkbox(c, value=True))
+    st.subheader('Share of capital per industry')
+    shares = tuple(st.slider(f'{c} (%)', 0, 100, 25, step=5) for c in CATEGORIES)
+    if sum(shares):
+        st.caption('Invested: ' + ' · '.join(f'{c} {s / sum(shares):.0%}' for c, s in zip(CATEGORIES, shares) if s)
+                   + ('' if sum(shares) == 100 else ' (rescaled to 100%)'))
+    st.subheader('Implementation')
     frequency = st.radio('Rebalancing frequency', FREQUENCIES, format_func=str.capitalize)
     cost_bps = st.slider('Trading costs (bps per unit of turnover)', 0, 100, 50, step=5)
 
@@ -53,11 +58,11 @@ try:
 except FileNotFoundError:
     st.error('The data folder is missing. It is exported by the group notebook (Section 12).')
     st.stop()
-if not categories:
-    st.warning('Select at least one category.')
+if not sum(shares):
+    st.warning('Give at least one industry a share above 0%.')
     st.stop()
 try:
-    returns, perf, turnover = results(categories, frequency, cost_bps)
+    returns, perf, turnover = results(shares, frequency, cost_bps)
 except ValueError as err:
     st.warning(f'This combination cannot be backtested: {err}.')
     st.stop()
@@ -87,7 +92,7 @@ st.altair_chart(alt.Chart(value).mark_line().encode(
 st.subheader('Performance measures')
 st.dataframe(perf.apply(lambda c: pd.Series([fmt(r, v) for r, v in c.items()], index=c.index)),
              width='stretch')
-if (categories, frequency, cost_bps) == DEFAULTS:
+if (shares, frequency, cost_bps) == DEFAULTS:
     ref = data()['reference']
     diff = (perf.loc[ref.index, ref.columns] - ref).abs().max().max()
     st.caption('✅ Identical to Table 2 of the notebook.' if diff < 1e-8 else
@@ -98,8 +103,10 @@ with st.expander('Method and assumptions'):
 - **Universe:** at every month-end, the S&P 500 members whose industry is tobacco, alcohol, gambling or defence.
   Ten firms that were taken over before 2026 are left out because no free source has their returns; this
   survivorship bias is discussed in Section 8.5 of the notebook.
-- **Allocation:** equal weight per selected category, equal weight per stock within it. Weights set at the end of a
-  month use only information available then and earn the next month's return.
+- **Allocation:** each industry gets its chosen share of the capital, rescaled to 100% (0% leaves it out); the
+  stocks within an industry share its capital equally. If an industry has no eligible stock in a month, its share
+  goes to the others in proportion. Weights set at the end of a month use only information available then and earn
+  the next month's return.
 - **Rebalancing:** back to the target weights at every month-, quarter- or year-end; in between, weights drift.
 - **Trading costs:** the chosen cost times turnover (purchases plus sales as a share of the portfolio); the
   initial purchase is free. No management fees or taxes.

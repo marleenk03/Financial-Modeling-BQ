@@ -19,7 +19,7 @@ def test_benchmark_against_itself():
 @needs_data
 def test_defaults_reproduce_table2():
     d = load_data()
-    bt = run_strategy(d, CATEGORIES, 'monthly', d['meta']['COST'])
+    bt = run_strategy(d, dict.fromkeys(CATEGORIES, 25), 'monthly', d['meta']['COST'])
     p, ref = bt.index, d['reference']
     returns = pd.DataFrame({ref.columns[0]: bt['r_net'], ref.columns[1]: bt['r_gross']})
     perf = performance_table(returns, d['rf'].loc[p], d['bench_log'][BENCHMARK].loc[p])
@@ -31,4 +31,12 @@ def test_defaults_reproduce_table2():
 def test_every_single_category_runs(frequency):
     d = load_data()
     for c in CATEGORIES:
-        assert run_strategy(d, [c], frequency, 0.005)['r_net'].notna().all()
+        assert run_strategy(d, {c: 100}, frequency, 0.005)['r_net'].notna().all()
+
+
+@needs_data
+def test_shares_are_rescaled():
+    d = load_data()
+    a = run_strategy(d, {'Tobacco': 40, 'Alcohol': 20, 'Gambling': 0, 'Defence': 20}, 'monthly', 0.005)
+    b = run_strategy(d, {'Tobacco': 50, 'Alcohol': 25, 'Defence': 25}, 'monthly', 0.005)
+    assert np.allclose(a['r_net'], b['r_net'], atol=1e-12)

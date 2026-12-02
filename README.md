@@ -15,12 +15,12 @@ S&P 500 total return index and the S&P 500 Equal Weight ETF (RSP).
 
 | Assumption | Options | Default (= notebook main rule) |
 |---|---|---|
-| Categories | any combination of tobacco, alcohol, gambling and defence | all four |
+| Share of capital per industry | 0–100% each for tobacco, alcohol, gambling and defence, in steps of 5; rescaled to 100%, 0% leaves an industry out | 25% each |
 | Rebalancing frequency | monthly, quarterly, annual | monthly |
 | Trading costs | 0–100 bps per unit of turnover, in steps of 5 | 50 bps |
 
-The selected categories share the capital equally; the stocks within a category share its
-capital equally. The app shows the cumulative value of 1 USD against both benchmarks, the
+Each industry gets its chosen share of the capital; the stocks within an industry share it
+equally. The app shows the cumulative value of 1 USD against both benchmarks, the
 key measures next to the S&P 500's, and a table with annualized average return, CAGR,
 volatility, Sharpe ratio, alpha (with t-statistic), beta (not annualized), tracking error,
 information ratio, maximum drawdown and the value of 1 USD at the end.
@@ -30,8 +30,8 @@ information ratio, maximum drawdown and the value of 1 USD at the end.
 The notebook is the single source of truth. The functions in `src/` are copied from it
 (Sections 3–5) and the app reads the data that notebook Section 12 exports. With the
 default settings the app reproduces Table 2 of the notebook to within 1e-8 and says so
-below the table; `tests/test_app.py` checks the same and that every category runs with
-every rebalancing frequency.
+below the table; `tests/test_app.py` checks the same and that every industry runs on its own with
+every rebalancing frequency and that shares are rescaled correctly.
 
 - monthly **log** returns; risk-free rate = previous month's 3-month T-bill (FRED TB3MS)
 - annualization × 12 (mean) and × √12 (volatility); beta is not annualized
