@@ -53,6 +53,7 @@ def reset():
 
 with st.sidebar:
     st.header('Assumptions')
+    st.button('Reset to prospectus portfolio', on_click=reset, width='stretch')
     amount = st.number_input('Amount invested (USD)', 1_000, 10_000_000, step=1_000, key='amount')
     st.subheader('Industry weights')
     shares = tuple(col.slider(f'{c} (%)', 0, 100, step=5, key=f'share_{c}')
@@ -69,7 +70,6 @@ with st.sidebar:
     cost = st.slider('Transaction costs (bps)', 0, 100, step=5, key='cost',
                      help='Per unit of turnover: charged on purchases plus sales as a share of the portfolio; the '
                           'initial purchase is free.')
-    st.button('Reset to prospectus settings', on_click=reset, width='stretch')
 
 st.markdown('<style>.block-container {padding-top: 1.5rem} [data-testid="stSidebarUserContent"] {padding-top: 0}'
             '[data-testid="stSidebarHeader"] {height: auto; padding-top: 0.75rem; padding-bottom: 0}'
