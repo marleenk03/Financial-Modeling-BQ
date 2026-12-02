@@ -40,3 +40,10 @@ def test_shares_are_rescaled():
     a = run_strategy(d, {'Tobacco': 40, 'Alcohol': 20, 'Gambling': 0, 'Defence': 20}, 'monthly', 0.005)
     b = run_strategy(d, {'Tobacco': 50, 'Alcohol': 25, 'Defence': 25}, 'monthly', 0.005)
     assert np.allclose(a['r_net'], b['r_net'], atol=1e-12)
+
+
+@needs_data
+def test_app_runs_and_reproduces_table2():
+    from streamlit.testing.v1 import AppTest
+    at = AppTest.from_file('../app.py', default_timeout=60).run()
+    assert not at.exception and any('Identical to Table 2' in c.value for c in at.caption)
