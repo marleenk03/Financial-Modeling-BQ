@@ -13,17 +13,20 @@ S&P 500 total return index and the S&P 500 Equal Weight ETF (RSP).
 
 ## What the user can change
 
-| Assumption | Options | Default (= notebook main rule) |
+| Setting | Options | Default (= notebook main rule) |
 |---|---|---|
-| Share of capital per industry | 0–100% each for tobacco, alcohol, gambling and defence, in steps of 5; rescaled to 100%, 0% leaves an industry out | 25% each |
-| Rebalancing frequency | monthly, quarterly, annual | monthly |
-| Trading costs | 0–100 bps per unit of turnover, in steps of 5 | 50 bps |
+| Amount invested | 1,000 to 10,000,000 USD (only scales the results) | 10,000 USD |
+| Share of money per industry | 0–100% each for tobacco, alcohol, gambling and defence, in steps of 5; scaled to 100% with a visible note, 0% leaves an industry out | 25% each |
+| Rebalancing | every month, every quarter, once a year | every month |
+| Trading costs | 0–1% of each trade, in steps of 0.05% | 0.50% (= 50 bps per unit of turnover) |
 
-Each industry gets its chosen share of the capital; the stocks within an industry share it
-equally. The app shows the cumulative value of 1 USD against both benchmarks, the
-key measures next to the S&P 500's, and a table with annualized average return, CAGR,
-volatility, Sharpe ratio, alpha (with t-statistic), beta (not annualized), tracking error,
-information ratio, maximum drawdown and the value of 1 USD at the end.
+The app is written for investors. It opens with a plain-language summary (what the amount
+would have grown to, how much it swung and lost at worst, compared with the S&P 500), shows
+six key measures next to the S&P 500's with a short explanation of each, and a chart of the
+value in USD against both benchmarks (normal or logarithmic scale). The full table
+(annualized average return, CAGR, volatility, Sharpe ratio, alpha with t-statistic, beta,
+tracking error, information ratio, maximum drawdown, value of 1 USD at the end) is under
+"Details for experts". A button resets all settings to the prospectus defaults.
 
 ## Consistency with the notebook
 
