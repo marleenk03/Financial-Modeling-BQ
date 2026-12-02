@@ -40,11 +40,11 @@ def results(shares, frequency, cost_bps):
     return returns, performance_table(returns, d['rf'].loc[p], returns[SP]), 12 * bt['turnover'].mean()
 
 
-def fmt(row, v):
+def fmt(row, v, digits=2):
     if pd.isna(v):
         return '–'
     v = round(float(v), 10) + 0.0                       # no -0.00 for numerical zeros, as in the notebook
-    return f'{v:.2%}' if row in PCT else f'{v:.2f}'
+    return f'{v:.{digits}%}' if row in PCT else f'{v:.2f}'
 
 
 def reset():
@@ -72,7 +72,9 @@ with st.sidebar:
     st.button('Reset to prospectus settings', on_click=reset, width='stretch')
 
 st.markdown('<style>.block-container {padding-top: 1.5rem} [data-testid="stSidebarUserContent"] {padding-top: 0}'
-            '[data-testid="stSidebarHeader"] {height: auto; padding-top: 0.75rem; padding-bottom: 0}</style>',
+            '[data-testid="stSidebarHeader"] {height: auto; padding-top: 0.75rem; padding-bottom: 0}'
+            '.st-key-measures [data-testid="stMetricValue"] {font-size: clamp(1.2rem, 2.2vw, 2.25rem)}'
+            '.st-key-measures [data-testid="stMetricDelta"] {font-size: 0.75rem}</style>',
             unsafe_allow_html=True)
 st.title('Extended Sin Stocks')
 st.caption('US tobacco, alcohol, gambling and defence stocks from the S&P 500, backtested against the S&P 500. '
@@ -98,9 +100,10 @@ end_s, end_b = amount * s['Value of 1 at end'], amount * b['Value of 1 at end']
 with st.container(border=True):
     st.markdown(f'**{amount:,.0f} USD invested from {start:%B %Y} to {end:%B %Y} would now be worth:**')
     c1, c2, c3 = st.columns(3)
-    c1.metric('With this strategy', f'{end_s:,.0f} USD')
-    c2.metric('With the S&P 500', f'{end_b:,.0f} USD')
-    c3.metric('Difference', f'{end_s - end_b:+,.0f} USD', f'{end_s / end_b - 1:+.0%} vs the S&P 500')
+    c1.metric('With this strategy', f'${end_s:,.0f}')
+    c2.metric('With the S&P 500', f'${end_b:,.0f}')
+    c3.metric('Difference', f'{"+" if end_s >= end_b else "−"}${abs(end_s - end_b):,.0f}',
+              f'{end_s / end_b - 1:+.0%} vs the S&P 500')
     more = lambda row: 'higher' if s[row] > b[row] else 'lower'
     c1, c2 = st.columns(2)
     c1.markdown(f'- **Volatility:** {more("Ann. volatility")} than the S&P 500\n'
@@ -155,10 +158,10 @@ with years:
     st.caption(f'The strategy beat the S&P 500 TR in {ahead} of {len(annual)} calendar years.'
                + (f' *{returns.index[-1]:%Y}: January to {returns.index[-1]:%B}.' if partial else ''))
 
-for col, (label, row, explanation) in zip(st.columns(len(METRICS)), METRICS):
+for col, (label, row, explanation) in zip(st.container(key='measures').columns(len(METRICS)), METRICS):
     sign = '−' if row == 'Max drawdown' else ''
-    col.metric(label, sign + fmt(row, s[row]), f'S&P 500: {sign}{fmt(row, b[row])}', delta_color='off', delta_arrow='off',
-               help=explanation)
+    col.metric(label, sign + fmt(row, s[row], 1), f'S&P: {sign}{fmt(row, b[row], 1)}', delta_color='off',
+               delta_arrow='off', help=explanation)
 
 with st.expander('Full performance table'):
     st.dataframe(perf.apply(lambda c: pd.Series([fmt(r, v) for r, v in c.items()], index=c.index)), width='stretch')
