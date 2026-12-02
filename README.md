@@ -52,8 +52,8 @@ that left the index), SEC EDGAR via SRAF (SIC codes), Wikipedia and GitHub `fja0
 ## Run locally
 
 ```bash
-git clone https://github.com/marleenk03/Financial-Modeling.git
-cd Financial-Modeling
+git clone https://github.com/marleenk03/Financial-Modeling-BQ.git
+cd Financial-Modeling-BQ
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
@@ -83,9 +83,10 @@ CONTRIBUTING.md            how the group works in this repository
 
 ## AI use
 
-The code of this app was written with Claude Code (Anthropic). Every number is checked
-against the notebook by the test above. See the notebook and the prospectus for the full
-disclosure.
+The strategy, its parameters and the choice of assumptions in the app are the group's own
+decisions. We used Claude Code (Anthropic) to help write the app's code and reviewed every
+change in a pull request; the test above checks every number against the notebook. See the
+notebook and the prospectus for the full disclosure.
 
 ## Disclaimer
 

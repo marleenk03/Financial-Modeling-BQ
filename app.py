@@ -10,7 +10,7 @@ from src.metrics import performance_table, wealth
 NET, GROSS, SP, EW = 'Strategy (net)', 'Strategy (gross)', 'S&P 500 TR', 'S&P 500 EW (RSP)'
 DEFAULTS = (tuple(CATEGORIES), 'monthly', 50)
 PCT = {'Ann. average return', 'CAGR', 'Ann. volatility', 'Alpha (ann.)', 'Tracking error (ann.)', 'Max drawdown'}
-REPO = 'https://github.com/marleenk03/Financial-Modeling'
+REPO = 'https://github.com/marleenk03/Financial-Modeling-BQ'
 
 st.set_page_config(page_title='Extended Sin Stocks', page_icon='📈', layout='wide')
 
