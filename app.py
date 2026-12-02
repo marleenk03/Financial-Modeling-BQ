@@ -14,7 +14,8 @@ REPO = 'https://github.com/marleenk03/Financial-Modeling-BQ'
 METRICS = [  # (label, row in the performance table, plain-language explanation)
     ('Return per year', 'Ann. average return', 'The typical yearly gain, after trading costs.'),
     ('Volatility', 'Ann. volatility', 'How much the value swings from year to year. Higher means a bumpier ride.'),
-    ('Worst loss', 'Max drawdown', 'The largest fall from a previous high, e.g. during the 2008 financial crisis.'),
+    ('Biggest drop', 'Max drawdown', 'The largest fall from a previous high, e.g. in the 2008 crisis. It '
+                                                 'is not the share of the amount you invested that you lost.'),
     ('Sharpe ratio', 'Sharpe ratio', 'Return above the risk-free rate per unit of volatility. Higher is better.'),
     ('Alpha per year', 'Alpha (ann.)', 'Extra return after adjusting for market risk. Positive means it beat what its '
                                        'market exposure would explain.'),
@@ -104,13 +105,14 @@ with st.container(border=True):
     more = lambda row: 'higher' if s[row] > b[row] else 'lower'
     st.markdown(f'''
 - **Ups and downs:** {"bigger" if s["Ann. volatility"] > b["Ann. volatility"] else "smaller"} than in the S&P 500
-- **Worst fall:** {"deeper" if s["Max drawdown"] > b["Max drawdown"] else "less deep"} than in the S&P 500
+- **Biggest drop from a peak:** {"deeper" if s["Max drawdown"] > b["Max drawdown"] else "less deep"} than in the S&P 500
 - **Return per unit of risk:** {more("Sharpe ratio")} than in the S&P 500
 - **Extra return beyond market risk:** {"statistically proven" if abs(s["Alpha t-stat"]) >= 2 else "not statistically proven"}
 ''')
 
 for col, (label, row, explanation) in zip(st.columns(len(METRICS)), METRICS):
-    col.metric(label, fmt(row, s[row]), f'S&P 500: {fmt(row, b[row])}', delta_color='off', delta_arrow='off',
+    sign = '−' if row == 'Max drawdown' else ''
+    col.metric(label, sign + fmt(row, s[row]), f'S&P 500: {sign}{fmt(row, b[row])}', delta_color='off', delta_arrow='off',
                help=explanation)
 
 st.subheader(f'How {amount:,.0f} USD would have developed')
