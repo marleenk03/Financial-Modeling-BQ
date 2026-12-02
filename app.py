@@ -71,7 +71,8 @@ with st.sidebar:
                           'initial purchase is free.')
     st.button('Reset to prospectus settings', on_click=reset, width='stretch')
 
-st.markdown('<style>.block-container, [data-testid="stSidebarUserContent"] {padding-top: 1.5rem}</style>',
+st.markdown('<style>.block-container {padding-top: 1.5rem} [data-testid="stSidebarUserContent"] {padding-top: 0}'
+            '[data-testid="stSidebarHeader"] {height: auto; padding-top: 0.75rem; padding-bottom: 0}</style>',
             unsafe_allow_html=True)
 st.title('Extended Sin Stocks')
 st.caption('US tobacco, alcohol, gambling and defence stocks from the S&P 500, backtested against the S&P 500. '
